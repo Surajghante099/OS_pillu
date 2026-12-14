@@ -1,0 +1,176 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int main()
+{
+    int n, head, size;
+    int a[100], b[100], visited[100] = {0};
+    int i, j, pos, min, index, total;
+
+    printf("Enter number of requests: ");
+    scanf("%d", &n);
+
+    printf("Enter disk size: ");
+    scanf("%d", &size);
+
+    printf("Enter initial head position: ");
+    scanf("%d", &head);
+
+    printf("Enter request queue:\n");
+
+    for(i = 0; i < n; i++)
+    {
+        scanf("%d", &a[i]);
+
+        if(a[i] < 0 || a[i] >= size)
+        {
+            printf("Invalid request!");
+            return 0;
+        }
+
+        b[i] = a[i];
+    }
+
+    if(n < 1 || n > 100 || head < 0 || head >= size)
+    {
+        printf("Invalid input!");
+        return 0;
+    }
+
+    // SSTF Algorithm
+    pos = head;
+    total = 0;
+
+    printf("\nSSTF: %d", head);
+
+    for(i = 0; i < n; i++)
+    {
+        min = 99999;
+        index = -1;
+
+        for(j = 0; j < n; j++)
+        {
+            if(!visited[j] && abs(pos - a[j]) < min)
+            {
+                min = abs(pos - a[j]);
+                index = j;
+            }
+        }
+
+        visited[index] = 1;
+        total += min;
+        pos = a[index];
+
+        printf(" -> %d", pos);
+    }
+
+    printf("\nTotal SSTF Movement = %d\n", total);
+
+    // Sort requests
+    for(i = 0; i < n; i++)
+    {
+        for(j = i + 1; j < n; j++)
+        {
+            if(b[i] > b[j])
+            {
+                int t = b[i];
+                b[i] = b[j];
+                b[j] = t;
+            }
+        }
+    }
+
+    // SCAN Algorithm (Towards higher cylinders)
+    pos = head;
+    total = 0;
+
+    printf("\nSCAN: %d", head);
+
+    for(i = 0; i < n; i++)
+    {
+        if(b[i] >= head)
+        {
+            total += abs(pos - b[i]);
+            pos = b[i];
+            printf(" -> %d", pos);
+        }
+    }
+
+    total += (size - 1) - pos;
+    pos = size - 1;
+
+    printf(" -> %d", pos);
+
+    for(i = n - 1; i >= 0; i--)
+    {
+        if(b[i] < head)
+        {
+            total += abs(pos - b[i]);
+            pos = b[i];
+            printf(" -> %d", pos);
+        }
+    }
+
+    printf("\nTotal SCAN Movement = %d\n", total);
+
+    // C-LOOK Algorithm
+    pos = head;
+    total = 0;
+
+    printf("\nC-LOOK: %d", head);
+
+    int first = 0;
+
+    while(first < n && b[first] < head)
+        first++;
+
+    // Move towards higher cylinders
+    for(i = first; i < n; i++)
+    {
+        total += abs(pos - b[i]);
+        pos = b[i];
+        printf(" -> %d", pos);
+    }
+
+    // Jump to lowest request
+    if(first > 0)
+    {
+        total += abs(pos - b[0]);
+        pos = b[0];
+        printf(" -> %d", pos);
+
+        // Continue servicing remaining requests
+        for(i = 1; i < first; i++)
+        {
+            total += abs(pos - b[i]);
+            pos = b[i];
+            printf(" -> %d", pos);
+        }
+    }
+
+    printf("\nTotal C-LOOK Movement = %d\n", total);
+     
+      return 0;
+     
+   
+
+
+outpute
+
+ Enter number of requests: 8
+Enter disk size: 200
+Enter initial head position: 53
+
+Enter request queue:
+98 183 37 122 14 124 65 67
+}  
+
+
+SSTF: 53 -> 65 -> 67 -> 37 -> 14 -> 98 -> 122 -> 124 -> 183
+Total SSTF Movement = 236
+
+SCAN: 53 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183 -> 199 -> 37 -> 14
+Total SCAN Movement = 331
+
+C-LOOK: 53 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183 -> 14 -> 37
+Total C-LOOK Movement = 322

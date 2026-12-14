@@ -1,0 +1,117 @@
+#!/bin/bash
+
+FILE="addressbook.txt"
+
+while true
+do
+    echo ""
+    echo "----- ADDRESS BOOK -----"
+    echo "1. Create Address Book"
+    echo "2. View Address Book"
+    echo "3. Insert a Record"
+    echo "4. Delete a Record"
+    echo "5. Modify a Record"
+    echo "6. Exit"
+
+    echo "Enter your choice:"
+    read ch
+
+    case $ch in
+
+    1)
+        > "$FILE"
+        echo "Address Book Created Successfully."
+        ;;
+
+    2)
+        echo "Address Book Records:"
+        if [ -s "$FILE" ]; then
+            cat "$FILE"
+        else
+            echo "Address Book is Empty."
+        fi
+        ;;
+
+    3)
+        echo "Enter Name:"
+        read name
+        echo "Enter Phone Number:"
+        read phone
+        echo "Enter Address:"
+        read address
+
+        echo "$name|$phone|$address" >> "$FILE"
+        echo "Record Inserted Successfully."
+        ;;
+
+    4)
+        echo "Enter Name to Delete:"
+        read name
+
+        if [ -f "$FILE" ]; then
+            awk -F'|' -v n="$name" '$1 != n' "$FILE" > temp.txt
+            mv temp.txt "$FILE"
+            echo "Record Deleted (if found)."
+        else
+            echo "Address Book Not Found."
+        fi
+        ;;
+
+    5)
+        echo "Enter Name to Modify:"
+        read name
+
+        echo "Enter New Phone Number:"
+        read phone
+        echo "Enter New Address:"
+        read address
+
+        if [ -f "$FILE" ]; then
+            awk -F'|' -v n="$name" -v p="$phone" -v a="$address" \
+            'BEGIN{OFS="|"} $1==n {$2=p; $3=a} {print}' "$FILE" > temp.txt
+
+            mv temp.txt "$FILE"
+            echo "Record Modified (if found)."
+        else
+            echo "Address Book Not Found."
+        fi
+        ;;
+
+    6)
+        echo "Exiting..."
+        exit
+        ;;
+
+    *)
+        echo "Invalid Choice!"
+        ;;
+
+    esac
+done
+
+
+outpute
+
+----- ADDRESS BOOK -----
+1. Create
+2. View
+3. Insert
+4. Delete
+5. Modify
+6. Exit
+
+Enter choice: 1
+Address Book Created Successfully.
+
+Enter choice: 3
+Enter Name: Nikita
+Enter Phone: 9876543210
+Enter Address: Pune
+Record Inserted Successfully.
+
+Enter choice: 2
+Nikita|9876543210|Pune
+
+Enter choice: 6
+Exiting...
+

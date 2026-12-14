@@ -1,0 +1,105 @@
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <stdlib.h>
+
+int main()
+{
+    int a[10], n, i, j, temp;
+    pid_t pid;
+
+    printf("Enter number of elements: ");
+    scanf("%d", &n);
+
+    if(n < 1 || n > 10)
+    {
+        printf("Invalid number of elements!");
+        return 1;
+    }
+
+    printf("Enter elements: ");
+    for(i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+
+    pid = fork();
+
+    if(pid == 0)
+    {
+        printf("\nChild Process\n");
+
+        for(i = 0; i < n-1; i++)
+        {
+            for(j = 0; j < n-i-1; j++)
+            {
+                if(a[j] > a[j+1])
+                {
+                    temp = a[j];
+                    a[j] = a[j+1];
+                    a[j+1] = temp;
+                }
+            }
+        }
+
+        printf("Sorted elements: ");
+        for(i = 0; i < n; i++)
+            printf("%d ", a[i]);
+
+        printf("\nChild process completed.\n");
+        fflush(stdout);
+        exit(0);
+    }
+    else if(pid > 0)
+    {
+        printf("\nParent Process\n");
+
+        sleep(2);
+        printf("Zombie state demonstrated.\n");
+
+        wait(NULL);
+
+        printf("Child process terminated.\n");
+        printf("Parent process completed.\n");
+
+        pid = fork();
+
+        if(pid == 0)
+        {
+            sleep(2);
+
+            printf("\nOrphan Process\n");
+            printf("Child PID: %d\n", getpid());
+            printf("Parent PID: %d\n", getppid());
+        }
+        else if(pid > 0)
+        {
+            printf("Parent process exiting.\n");
+            fflush(stdout);
+            exit(0);
+        }
+    }
+    else
+    {
+        printf("Fork failed.\n");
+    }
+
+    return 0;
+}
+
+outpute 
+
+Enter number of elements: 5
+Enter elements: 45 12 67 23 10
+
+Parent Process
+
+Child Process
+Sorted elements: 10 12 23 45 67
+Child process completed.
+Zombie state demonstrated.
+Child process terminated.
+Parent process completed.
+Parent process exiting.
+
+Orphan Process
+Child PID: 2456
+Parent PID: 1 

@@ -1,0 +1,91 @@
+#include <stdio.h>
+#include <unistd.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <ctype.h>
+
+int main()
+{
+    int p1[2], p2[2];
+    char str[1000], result[1000];
+    int i, words = 0, lines = 0;
+    int inword = 0;
+
+    pipe(p1);
+    pipe(p2);
+
+    if (fork() == 0)
+    {
+        close(p1[1]);
+        close(p2[0]);
+
+        read(p1[0], str, sizeof(str));
+        str[999] = '\0';
+
+        for (i = 0; str[i] != '\0'; i++)
+        {
+            if (str[i] == '\n')
+                lines++;
+
+            if (isspace((unsigned char)str[i]))
+                inword = 0;
+            else if (!inword)
+            {
+                words++;
+                inword = 1;
+            }
+        }
+
+        if (i > 0 && str[i-1] != '\n')
+            lines++;
+
+        FILE *fp = fopen("output.txt", "w");
+
+        fprintf(fp, "Characters: %d\n", i);
+        fprintf(fp, "Words: %d\n", words);
+        fprintf(fp, "Lines: %d\n", lines);
+
+        fclose(fp);
+
+        fp = fopen("output.txt", "r");
+        fread(result, 1, sizeof(result)-1, fp);
+        fclose(fp);
+
+        write(p2[1], result, strlen(result));
+
+        close(p1[0]);
+        close(p2[1]);
+    }
+    else
+    {
+        close(p1[0]);
+        close(p2[1]);
+
+        printf("Enter a sentence: ");
+        fgets(str, sizeof(str), stdin);
+
+        write(p1[1], str, strlen(str));
+        close(p1[1]);
+
+        int n = read(p2[0], result, sizeof(result)-1);
+        result[n] = '\0';
+
+        printf("\nOutput from second process:\n%s", result);
+
+        close(p2[0]);
+        wait(NULL);
+    }
+
+    return 0;
+}
+ 
+
+outpute
+
+Enter a sentence: Hello World
+
+Output from second process:
+
+Characters: 12
+Words: 2
+Lines: 1
